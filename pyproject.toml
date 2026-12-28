@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vdb-mariadb-benchmark"
+version = "0.1.0"
+description = "Reproducible sysbench harness for MariaDB: environment capture, result parser and reports (CSV, Markdown, plots)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [{ name = "HiTechCloud" }]
+dependencies = ["PyMySQL>=1.1"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Environment :: Console",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+plot = ["matplotlib>=3.8"]
+
+[project.scripts]
+vdb-bench = "vdb_bench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/hitechcloudvn/vdb-mariadb-benchmark"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["UP017"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["pymysql", "pymysql.*", "matplotlib", "matplotlib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+markers = ["integration: needs a running MariaDB (BENCH_* env vars)"]
+addopts = "-m 'not integration'"
+pythonpath = ["src"]
